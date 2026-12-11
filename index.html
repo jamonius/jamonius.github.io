@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#110c08">
+<title>Pergamino</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4 C62 6 70 2 78 12 C88 18 96 28 95 42 C99 54 94 64 90 72 C86 84 74 92 62 95 C50 99 38 96 28 90 C16 86 8 76 5 62 C1 50 4 38 10 28 C16 16 28 8 40 6 Z' fill='%237a1a1e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Caveat:wght@500;700&display=swap">
+<style>
+  :root {
+    --fondo: #110c08;
+    --fondo-2: #1c140d;
+    --papel: #d9c8a2;
+    --papel-sellado: #9c8b6b;
+    --tinta: #2e1b0f;
+    --tinta-suave: #5f452e;
+    --claro: #e4d6b6;
+    --apagado: #9d8a6a;
+    --lacre: #7a1a1e;
+    --rosa: #c98c93;
+    --f-titulo: "IM Fell English SC", "Iowan Old Style", Georgia, serif;
+    --f-texto: "IM Fell English", "Iowan Old Style", Georgia, serif;
+    --f-mano: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  html { background: var(--fondo); }
+  body {
+    background: radial-gradient(ellipse 90% 60% at 50% 0%, var(--fondo-2) 0%, var(--fondo) 70%) fixed;
+    color: var(--claro);
+    font-family: var(--f-texto);
+    font-size: 17px; line-height: 1.5;
+    min-height: 100vh;
+    padding-block: max(28px, env(safe-area-inset-top, 0px)) max(40px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  body.sala-abierta { overflow: hidden; }
+  [hidden] { display: none !important; }
+  button { font: inherit; cursor: pointer; }
+
+  .papel {
+    background: radial-gradient(ellipse at 20% 0%, rgba(255,250,235,.22), transparent 55%), var(--papel);
+    color: var(--tinta);
+    box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 0 50px rgba(90,60,25,.32);
+    border-radius: 2px;
+    position: relative;
+  }
+  .papel::after { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(46,27,15,.22); pointer-events: none; }
+
+  /* ---------- la puerta ---------- */
+  #puerta { min-height: calc(100vh - 80px); display: grid; place-items: center; }
+  .hoja-puerta { width: min(100%, 420px); padding: 44px 30px 32px; text-align: center; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  .hoja-puerta .tenue { font-family: var(--f-mano); font-size: 1.45rem; line-height: 1.15; color: rgba(46,27,15,.55); margin: 0; }
+  .hoja-puerta form { display: flex; flex-direction: column; gap: 12px; width: 100%; align-items: center; }
+  .hoja-puerta input {
+    width: 100%; max-width: 260px; text-align: center; font-family: var(--f-mano); font-size: 1.7rem; color: var(--tinta);
+    background: transparent; border: 0; border-bottom: 1px solid rgba(46,27,15,.45); padding: 4px 6px; outline: none;
+  }
+  .hoja-puerta input:focus { border-bottom-color: var(--lacre); }
+  .hoja-puerta input::placeholder { color: rgba(46,27,15,.3); }
+  .boton { font-family: var(--f-titulo); letter-spacing: .12em; font-size: .9rem; color: var(--claro); background: var(--tinta); border: 0; padding: 9px 22px; border-radius: 1px; }
+  .boton:hover { background: var(--lacre); }
+  .boton:disabled { opacity: .6; cursor: wait; }
+  .respuesta { min-height: 3.2em; margin: 0; font-family: var(--f-mano); font-size: 1.28rem; line-height: 1.15; color: var(--lacre); text-wrap: balance; }
+
+  /* ---------- el vestíbulo ---------- */
+  #vestibulo { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+  .cabecera { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; padding-top: 18px; }
+  .cabecera .jura { font-family: var(--f-mano); font-size: 1.2rem; color: var(--apagado); margin: 0; }
+  .cabecera h1 { font-family: var(--f-titulo); font-weight: 400; font-size: clamp(2rem, 6.4vw, 3.3rem); line-height: 1.02; margin: 4px 0 0; color: var(--claro); text-wrap: balance; letter-spacing: .02em; }
+  .cabecera .de { font-family: var(--f-mano); font-size: 1.7rem; color: var(--rosa); margin: 0; line-height: 1; }
+  .huellas { width: min(100%, 300px); height: 26px; color: var(--apagado); margin-top: 6px; }
+  .huellas use { opacity: 0; animation: paso 7s linear infinite; animation-delay: calc(var(--i) * .4s); }
+  @keyframes paso { 0% { opacity: 0 } 8% { opacity: .7 } 55% { opacity: .5 } 80%, 100% { opacity: 0 } }
+  .cabecera .intro { font-style: italic; color: var(--apagado); margin: 4px 0 0; max-width: 32em; text-wrap: balance; font-size: .98rem; }
+
+  .avisos { border-top: 1px solid rgba(228,214,182,.16); border-bottom: 1px solid rgba(228,214,182,.16); padding: 14px 4px; }
+  .avisos h2 { font-family: var(--f-titulo); font-weight: 400; font-size: .82rem; letter-spacing: .18em; margin: 0 0 8px; color: var(--apagado); }
+  .avisos ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .avisos li { display: grid; grid-template-columns: 7.4em 1fr; gap: 12px; align-items: baseline; font-size: .97rem; }
+  .avisos .f { font-family: var(--f-mano); font-size: 1.15rem; color: var(--rosa); line-height: 1; }
+
+  .salas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+  .ficha {
+    text-align: left; border: 0; padding: 22px 20px 18px; min-height: 168px;
+    display: flex; flex-direction: column; gap: 5px; transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .ficha:hover { transform: translateY(-2px); box-shadow: 0 24px 46px rgba(0,0,0,.65), inset 0 0 50px rgba(90,60,25,.32); }
+  .ficha:focus-visible { outline: 2px solid var(--rosa); outline-offset: 3px; }
+  .ficha .icono { width: 30px; height: 30px; color: var(--tinta-suave); margin-bottom: 4px; }
+  .ficha h3 { font-family: var(--f-titulo); font-weight: 400; font-size: 1.22rem; line-height: 1.08; margin: 0; text-wrap: balance; }
+  .ficha .sub { font-style: italic; font-size: .92rem; color: var(--tinta-suave); margin: 0; line-height: 1.3; }
+  .ficha .pie-ficha { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 10px; }
+  .ficha .entrar { font-family: var(--f-mano); font-size: 1.3rem; color: var(--lacre); line-height: 1; }
+  .ficha .nuevo { font-family: var(--f-titulo); font-size: .68rem; letter-spacing: .16em; color: var(--lacre); border: 1px solid rgba(122,26,30,.5); padding: 2px 7px 1px; }
+  .ficha.sellada { background: radial-gradient(ellipse at 20% 0%, rgba(255,250,235,.12), transparent 55%), var(--papel-sellado); }
+  .ficha.sellada .icono, .ficha.sellada h3, .ficha.sellada .sub { opacity: .6; }
+  .ficha.sellada .entrar { color: var(--tinta-suave); font-size: 1.15rem; }
+  .ficha .lacre { width: 44px; height: 44px; transform: rotate(-8deg); filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); flex: none; margin: -14px -4px -6px 0; }
+
+  .pie { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding-top: 4px; }
+  .pie p { margin: 0; font-style: italic; color: var(--apagado); font-size: .92rem; }
+  .travesura { font-family: var(--f-mano); font-size: 1.3rem; color: var(--claro); background: none; border: 1px solid rgba(228,214,182,.3); border-radius: 1px; padding: .25em 1em; }
+  .travesura:hover { border-color: var(--claro); }
+
+  /* ---------- aviso de sala sellada ---------- */
+  .velo { position: fixed; inset: 0; background: rgba(10,7,4,.78); display: grid; place-items: center; padding: 20px; z-index: 30; }
+  .velo .tarjeta { width: min(100%, 400px); padding: 30px 26px 24px; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .velo .tarjeta .lacre { width: 64px; height: 64px; }
+  .velo .tarjeta h3 { font-family: var(--f-titulo); font-weight: 400; font-size: 1.45rem; margin: 0; }
+  .velo .tarjeta p { margin: 0; }
+  .velo form { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+  .velo form input { width: 9em; text-align: center; font-family: var(--f-mano); font-size: 1.4rem; color: var(--tinta); background: transparent; border: 0; border-bottom: 1px solid rgba(46,27,15,.45); padding: 2px 4px; outline: none; }
+  .velo form input:focus { border-bottom-color: var(--lacre); }
+  .velo form .boton { background: none; color: var(--tinta); border: 1px solid rgba(46,27,15,.5); padding: 6px 14px; }
+  .velo form .boton:hover { background: rgba(46,27,15,.08); }
+  .velo .resp { min-height: 1.3em; font-family: var(--f-mano); font-size: 1.15rem; color: var(--lacre); }
+  .velo .tarjeta .cuando { font-family: var(--f-mano); font-size: 1.45rem; color: var(--lacre); line-height: 1.1; }
+
+  /* ---------- la sala abierta ---------- */
+  #sala { position: fixed; inset: 0; z-index: 20; background: var(--fondo); display: flex; flex-direction: column; }
+  .barra {
+    display: flex; align-items: center; gap: 12px; min-height: 52px;
+    padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+    background: rgba(17,12,8,.97); border-bottom: 1px solid rgba(228,214,182,.16);
+  }
+  .barra button { font-family: var(--f-mano); font-size: 1.28rem; color: var(--claro); background: none; border: 1px solid rgba(228,214,182,.3); border-radius: 1px; padding: 2px 12px; white-space: nowrap; }
+  .barra .titulo { font-family: var(--f-titulo); color: var(--apagado); letter-spacing: .06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  #marco { flex: 1; width: 100%; border: 0; background: var(--fondo); }
+  .cargando { position: absolute; inset: 52px 0 0; display: grid; place-items: center; font-family: var(--f-mano); font-size: 1.45rem; color: var(--apagado); pointer-events: none; }
+
+  .tinta { animation: aparece 1.3s ease both; animation-delay: calc(var(--d, 0) * .1s); }
+  @keyframes aparece { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: blur(0); } }
+  @media (prefers-reduced-motion: reduce) { .tinta, .huellas use { animation: none; opacity: 1; } }
+  @media (max-width: 520px) { body { font-size: 16px; } .avisos li { grid-template-columns: 1fr; gap: 0; } .salas { gap: 14px; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pie" viewBox="0 0 10 22"><path d="M5 0 C9 0 10 5 9.2 9.5 C8.4 13 1.6 13 .8 9.5 C0 5 1 0 5 0 Z" fill="currentColor"/><ellipse cx="5" cy="17.5" rx="3.6" ry="3.2" fill="currentColor"/></symbol>
+  <symbol id="lacre" viewBox="0 0 100 100"><path d="M50 4 C62 6 70 2 78 12 C88 18 96 28 95 42 C99 54 94 64 90 72 C86 84 74 92 62 95 C50 99 38 96 28 90 C16 86 8 76 5 62 C1 50 4 38 10 28 C16 16 28 8 40 6 Z" fill="#7a1a1e"/><circle cx="50" cy="50" r="31" fill="none" stroke="#3f100f" stroke-width="2.2"/><text x="50" y="61" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="30" fill="#e4d6b6" id="lacre-txt"></text></symbol>
+</svg>
+
+<!-- La puerta: sin la palabra, el pergamino no enseña nada -->
+<main id="puerta">
+  <div class="hoja-puerta papel">
+    <p class="tenue">Este pergamino pertenece a alguien.</p>
+    <form id="form-palabra" autocomplete="off">
+      <label for="palabra" class="tenue" style="font-size:1.18rem">Di la palabra y se revelará</label>
+      <input id="palabra" name="palabra" type="text" placeholder="…" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <button class="boton" type="submit" id="revelar">Revelar</button>
+    </form>
+    <p class="respuesta" id="respuesta" role="status"></p>
+  </div>
+</main>
+
+<!-- El vestíbulo: se rellena con el índice descifrado -->
+<div id="vestibulo" hidden>
+  <header class="cabecera">
+    <p class="jura tinta" id="c-jura"></p>
+    <h1 class="tinta" style="--d:2" id="c-titulo"></h1>
+    <p class="de tinta" style="--d:3" id="c-de"></p>
+    <svg class="huellas tinta" style="--d:4" viewBox="0 0 260 21" aria-hidden="true" id="huellas"></svg>
+    <p class="intro tinta" style="--d:5" id="c-intro"></p>
+  </header>
+  <section class="avisos tinta" style="--d:6" aria-labelledby="t-avisos">
+    <h2 id="t-avisos">Lo último que ha aparecido</h2>
+    <ul id="lista-avisos"></ul>
+  </section>
+  <section class="salas" id="salas" aria-label="Salas del archivo"></section>
+  <footer class="pie">
+    <p>Si las cosas de este archivo se mueven, no te asustes: es magia.</p>
+    <button class="travesura" type="button" id="cerrar">Travesura realizada</button>
+  </footer>
+</div>
+
+<div class="velo" id="velo" hidden>
+  <div class="tarjeta papel" role="dialog" aria-modal="true" aria-labelledby="velo-t">
+    <svg class="lacre" viewBox="0 0 100 100" aria-hidden="true"><use href="#lacre"/></svg>
+    <h3 id="velo-t"></h3>
+    <p class="cuando" id="velo-cuando"></p>
+    <p id="velo-txt"></p>
+    <form id="velo-form" hidden autocomplete="off"><input id="velo-palabra" type="text" placeholder="…" aria-label="Palabra" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="boton" type="submit" id="velo-abrir">Abrir</button></form>
+    <p class="resp" id="velo-resp" hidden></p>
+    <button class="boton" type="button" id="velo-ok">Entendido</button>
+  </div>
+</div>
+
+<div id="sala" hidden>
+  <div class="barra"><button type="button" id="volver">← Volver al archivo</button><span class="titulo" id="sala-titulo"></span></div>
+  <iframe id="marco" title="Sala del archivo" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+  <div class="cargando" id="cargando">El pergamino está leyendo…</div>
+</div>
+
+<script>
+(() => {
+  const CLAVE_LS = "archivo-merodeador-llave";
+  const NEGATIVAS = [
+    "El pergamino se niega. Prueba otra vez.",
+    "El señor Stitch presenta sus respetos y ruega a quien sea que deje de meter las narices donde no le llaman.",
+    "El señor Stitch se pregunta qué hace un muggle leyendo pergaminos ajenos."
+  ];
+  const MESES = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+  const ICONOS = {
+    mapa: '<path d="M6 12 L18 8 L30 12 L42 8 V36 L30 40 L18 36 L6 40 Z M18 8 V36 M30 12 V40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 30 l2 -3 M13 24 l2 -3 M21 20 l3 -1 M26 22 l3 -1 M34 18 l2 -3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    periodico: '<rect x="7" y="7" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 13 H37" stroke="currentColor" stroke-width="3"/><path d="M11 19 H37 M11 23 H23 M11 27 H23 M11 31 H23 M11 35 H23" stroke="currentColor" stroke-width="1.2"/><rect x="26" y="23" width="11" height="12" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+    reloj: '<path d="M14 6 H34 M14 42 H34" stroke="currentColor" stroke-width="1.8"/><path d="M16 6 C16 18 32 19 32 24 C32 29 16 30 16 42 M32 6 C32 18 16 19 16 24 C16 29 32 30 32 42" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M19 38 C21 34 27 34 29 38 Z" fill="currentColor"/>',
+    caldero: '<path d="M8 20 H40 C40 32 34 40 24 40 C14 40 8 32 8 20 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 20 H42" stroke="currentColor" stroke-width="2.2"/><path d="M14 40 L11 45 M34 40 L37 45" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="14" r="2.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="27" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="31" cy="16" r="1.6" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+    esfera: '<circle cx="24" cy="21" r="15" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M17 15 C19 12 22 11 24 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M17 40 L19 35 H29 L31 40 Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 42 H40" stroke="currentColor" stroke-width="1.6"/><path d="M15 24 C19 21 23 27 27 23 S32 22 33 24" fill="none" stroke="currentColor" stroke-width="1.1"/>',
+    pluma: '<path d="M39 5 C26 8 15 20 11 39 C22 33 33 24 39 5 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M39 5 L11 39 M8 44 L11 39" stroke="currentColor" stroke-width="1.4"/><path d="M6 44 H22" stroke="currentColor" stroke-width="1.2"/>',
+    bloques: '<rect x="6" y="26" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="26" y="26" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="16" y="8" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-6 24 16)"/><text x="14" y="39" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="12" fill="currentColor">G</text><text x="34" y="39" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="12" fill="currentColor">M</text><text x="24" y="21" text-anchor="middle" font-family="IM Fell English SC, Georgia, serif" font-size="11" fill="currentColor" transform="rotate(-6 24 16)">A</text>',
+    interrogacion: '<circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 3"/><path d="M18 18 C18 11 30 11 30 18 C30 23 24 23 24 29" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="35" r="1.8" fill="currentColor"/>'
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64aBytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const bytesAb64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
+  const normalizar = (s) => s.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const params = new URLSearchParams(location.search);
+  let verTodo = params.has("todo");
+  const hoyISO = (() => { const q = params.get("hoy"); if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) return q; const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
+  const fechaBonita = (iso) => { const [a, m, d] = iso.split("-").map(Number); return d + " · " + MESES[m - 1] + " · " + a; };
+  const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const lsDel = (k) => { try { localStorage.removeItem(k); } catch (e) {} };
+
+  let SAL = null, LLAVE = null, INDICE = null, VELO_SALA = null;
+  const LLAVES = {};
+
+  async function cargarSal() { if (!SAL) SAL = await (await fetch("sal.json", { cache: "no-cache" })).json(); return SAL; }
+  async function derivar(palabra) {
+    const s = await cargarSal();
+    const base = await crypto.subtle.importKey("raw", enc.encode(normalizar(palabra)), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64aBytes(s.sal), iterations: s.iteraciones, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+  }
+  async function descifrar(nombre, llave) {
+    const r = await fetch("data/" + nombre + ".txt", { cache: "no-cache" });
+    if (!r.ok) throw new Error("no está: " + nombre);
+    const buf = b64aBytes((await r.text()).trim());
+    return dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, llave, buf.slice(12)));
+  }
+
+  async function entrar(llave) {
+    const s = await cargarSal();
+    INDICE = JSON.parse(await descifrar(s.indice, llave));
+    if (INDICE.vistaPrevia) verTodo = true;
+    LLAVE = llave;
+    pintarVestibulo();
+    $("puerta").hidden = true; $("vestibulo").hidden = false;
+    abrirDesdeHash();
+  }
+
+  function estadoSala(s) {
+    if (s.cerrojo && !LLAVES[s.id]) return { abierta: false, cuando: s.sello, texto: s.aviso, cerrojo: true };
+    if (s.estado === "obras" || s.estado === "rascafria") return { abierta: false, cuando: s.sello, texto: s.aviso };
+    if (s.abre && hoyISO < s.abre && !verTodo) return { abierta: false, cuando: "Se abrirá el " + fechaBonita(s.abre), texto: "Todavía es pronto. Esta sala aparecerá sola ese día." };
+    return { abierta: true };
+  }
+
+  function pintarVestibulo() {
+    const c = INDICE.cabecera || {};
+    $("c-jura").textContent = c.jura || ""; $("c-titulo").textContent = c.titulo || ""; $("c-de").textContent = c.de || ""; $("c-intro").textContent = c.intro || "";
+    document.title = c.titulo || document.title;
+    $("lacre-txt").textContent = c.sello || "";
+
+    const pies = [];
+    for (let k = 0; k < 14; k++) { const x = 6 + k * 18, y = k % 2 ? 1 : 10; pies.push('<use href="#pie" x="' + x + '" y="' + y + '" width="5" height="11" transform="rotate(90 ' + (x + 2.5) + " " + (y + 5.5) + ')" style="--i:' + k + '"/>'); }
+    $("huellas").innerHTML = pies.join("");
+
+    const avisos = (INDICE.novedades || []).filter((n) => verTodo || n.fecha <= hoyISO).slice(0, 5);
+    $("lista-avisos").innerHTML = avisos.length ? avisos.map((n) => '<li><span class="f">' + fechaBonita(n.fecha) + "</span><span>" + esc(n.texto) + "</span></li>").join("") : "<li><span></span><span>Aún no ha aparecido nada. Paciencia.</span></li>";
+
+    const esNueva = (s) => estadoSala(s).abierta && s.alta && s.alta <= hoyISO && diasEntre(s.alta, hoyISO) <= 21;
+    const pocasNuevas = INDICE.salas.filter(esNueva).length <= 2;
+    $("salas").innerHTML = INDICE.salas.map((s, i) => {
+      const e = estadoSala(s);
+      const nueva = pocasNuevas && esNueva(s);
+      return '<button type="button" class="ficha papel tinta' + (e.abierta ? "" : " sellada") + '" style="--d:' + (7 + i) + '" data-id="' + s.id + '">' +
+        '<svg class="icono" viewBox="0 0 48 48" aria-hidden="true">' + (ICONOS[s.icono] || "") + "</svg>" +
+        "<h3>" + esc(s.titulo) + '</h3><p class="sub">' + esc((e.cerrojo && s.subCerrada) || s.sub || "") + "</p>" +
+        '<span class="pie-ficha">' +
+        (e.abierta ? '<span class="entrar">Entrar →</span>' + (nueva ? '<span class="nuevo">Nuevo</span>' : "")
+                   : '<span class="entrar">' + esc(e.cuando) + '</span><svg class="lacre" viewBox="0 0 100 100" aria-hidden="true"><use href="#lacre"/></svg>') +
+        "</span></button>";
+    }).join("");
+    document.dispatchEvent(new Event("maq:repintar"));
+  }
+
+  async function abrirSala(id, desdeHash) {
+    const s = INDICE && INDICE.salas.find((x) => x.id === id);
+    if (!s) return;
+    const e = estadoSala(s);
+    if (!e.abierta) {
+      $("velo-t").textContent = s.titulo; $("velo-cuando").textContent = e.cuando; $("velo-txt").textContent = e.texto;
+      VELO_SALA = e.cerrojo ? s : null; $("velo-form").hidden = !e.cerrojo; $("velo-resp").hidden = true; $("velo-palabra").value = "";
+      $("velo").hidden = false; $("velo-ok").focus();
+      return;
+    }
+    if (!desdeHash) history.pushState(null, "", "#" + id);
+    $("sala-titulo").textContent = s.titulo;
+    $("sala").hidden = false; document.body.classList.add("sala-abierta");
+    $("cargando").hidden = false;
+    const marco = $("marco"); marco.srcdoc = "";
+    try {
+      const html = await descifrar(s.archivo, s.cerrojo ? LLAVES[s.id] : LLAVE);
+      marco.onload = () => { $("cargando").hidden = true; };
+      marco.srcdoc = html.replace("<head>", "<head><script>window.ARCHIVO=" + JSON.stringify({ hoy: hoyISO, todo: verTodo }) + "<\/script>");
+    } catch (err) {
+      $("cargando").hidden = true;
+      marco.srcdoc = '<body style="background:#110c08;color:#e4d6b6;font:20px Georgia;display:grid;place-items:center;height:90vh;margin:0">Esta sala no se deja leer ahora mismo.</body>';
+    }
+  }
+
+  function cerrarSala(desdeHash) {
+    $("sala").hidden = true; document.body.classList.remove("sala-abierta");
+    $("marco").srcdoc = "";
+    if (!desdeHash && location.hash) history.pushState(null, "", location.pathname + location.search);
+  }
+  function abrirDesdeHash() { const id = location.hash.slice(1); if (id && INDICE && INDICE.salas.some((s) => s.id === id)) abrirSala(id, true); else cerrarSala(true); }
+
+  // Eventos
+  let fallos = 0;
+  $("form-palabra").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const palabra = $("palabra").value;
+    if (!palabra.trim()) return;
+    $("revelar").disabled = true; $("respuesta").textContent = "El pergamino está pensando…";
+    try { await entrar(await derivar(palabra)); }
+    catch (e) { $("respuesta").textContent = NEGATIVAS[Math.min(fallos, NEGATIVAS.length - 1)]; fallos++; $("palabra").select(); }
+    finally { $("revelar").disabled = false; }
+  });
+  $("salas").addEventListener("click", (ev) => { const b = ev.target.closest(".ficha"); if (b) abrirSala(b.dataset.id); });
+  $("volver").addEventListener("click", () => cerrarSala());
+  $("velo-ok").addEventListener("click", () => { $("velo").hidden = true; });
+  $("velo-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const s = VELO_SALA, palabra = $("velo-palabra").value; if (!s || !palabra.trim()) return;
+    $("velo-abrir").disabled = true; $("velo-resp").hidden = false; $("velo-resp").textContent = "…";
+    try {
+      const k = await derivar(palabra); await descifrar(s.archivo, k);
+      LLAVES[s.id] = k; $("velo").hidden = true; pintarVestibulo(); abrirSala(s.id);
+    } catch (e) { $("velo-resp").textContent = "No es esa."; $("velo-palabra").select(); }
+    finally { $("velo-abrir").disabled = false; }
+  });
+  $("velo").addEventListener("click", (ev) => { if (ev.target === $("velo")) $("velo").hidden = true; });
+  $("cerrar").addEventListener("click", () => {
+    lsDel(CLAVE_LS); LLAVE = null; INDICE = null;
+    $("vestibulo").hidden = true; $("puerta").hidden = false; $("palabra").value = "";
+    $("respuesta").textContent = "Travesura realizada. El pergamino vuelve a quedarse en blanco.";
+  });
+  addEventListener("popstate", abrirDesdeHash);
+  addEventListener("message", (ev) => { if (ev.data && ev.data.abrir && INDICE) { cerrarSala(true); abrirSala(ev.data.abrir); } });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { if (!$("velo").hidden) $("velo").hidden = true; else if (!$("sala").hidden) cerrarSala(); } });
+
+  // La palabra se pide siempre: no se recuerda nada en el dispositivo.
+  // Se borran las llaves que guardaron las versiones anteriores.
+  ["archivo-merodeador-llave", "cielo-llave"].forEach(lsDel);
+})();
+</script>
+</body>
+</html>
