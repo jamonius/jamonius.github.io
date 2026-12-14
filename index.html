@@ -189,6 +189,7 @@
     <p id="velo-txt"></p>
     <form id="velo-form" hidden autocomplete="off"><input id="velo-palabra" type="text" placeholder="…" aria-label="Palabra" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="boton" type="submit" id="velo-abrir">Abrir</button></form>
     <p class="resp" id="velo-resp" hidden></p>
+    <button class="boton" type="button" id="velo-pase" hidden>Mirar antes (solo en la vista previa)</button>
     <button class="boton" type="button" id="velo-ok">Entendido</button>
   </div>
 </div>
@@ -259,13 +260,15 @@
     LLAVE = llave;
     pintarVestibulo();
     $("puerta").hidden = true; $("vestibulo").hidden = false;
-    abrirDesdeHash();
+    // Se empieza siempre por el vestíbulo, aunque la dirección recuerde la última sala.
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    cerrarSala(true);
   }
 
   function estadoSala(s) {
     if (s.cerrojo && !LLAVES[s.id]) return { abierta: false, cuando: s.sello, texto: s.aviso, cerrojo: true };
     if (s.estado === "obras" || s.estado === "rascafria") return { abierta: false, cuando: s.sello, texto: s.aviso };
-    if (s.abre && hoyISO < s.abre && !verTodo) return { abierta: false, cuando: "Se abrirá el " + fechaBonita(s.abre), texto: "Todavía es pronto. Esta sala aparecerá sola ese día." };
+    if (s.abre && hoyISO < s.abre) return { abierta: false, cuando: "Se abrirá el " + fechaBonita(s.abre), texto: "Todavía es pronto. Esta sala aparecerá sola ese día.", pase: verTodo };
     return { abierta: true };
   }
 
@@ -298,13 +301,13 @@
     document.dispatchEvent(new Event("maq:repintar"));
   }
 
-  async function abrirSala(id, desdeHash) {
+  async function abrirSala(id, desdeHash, conPase) {
     const s = INDICE && INDICE.salas.find((x) => x.id === id);
     if (!s) return;
     const e = estadoSala(s);
-    if (!e.abierta) {
+    if (!e.abierta && !(conPase && e.pase)) {
       $("velo-t").textContent = s.titulo; $("velo-cuando").textContent = e.cuando; $("velo-txt").textContent = e.texto;
-      VELO_SALA = e.cerrojo ? s : null; $("velo-form").hidden = !e.cerrojo; $("velo-resp").hidden = true; $("velo-palabra").value = "";
+      VELO_SALA = e.cerrojo || e.pase ? s : null; $("velo-form").hidden = !e.cerrojo; $("velo-pase").hidden = !e.pase; $("velo-resp").hidden = true; $("velo-palabra").value = "";
       $("velo").hidden = false; $("velo-ok").focus();
       return;
     }
@@ -344,6 +347,7 @@
   $("salas").addEventListener("click", (ev) => { const b = ev.target.closest(".ficha"); if (b) abrirSala(b.dataset.id); });
   $("volver").addEventListener("click", () => cerrarSala());
   $("velo-ok").addEventListener("click", () => { $("velo").hidden = true; });
+  $("velo-pase").addEventListener("click", () => { $("velo").hidden = true; if (VELO_SALA) abrirSala(VELO_SALA.id, false, true); });
   $("velo-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const s = VELO_SALA, palabra = $("velo-palabra").value; if (!s || !palabra.trim()) return;
