@@ -315,11 +315,12 @@
     $("sala-titulo").textContent = s.titulo;
     $("sala").hidden = false; document.body.classList.add("sala-abierta");
     $("cargando").hidden = false;
-    const marco = $("marco"); marco.srcdoc = "";
+    const marco = $("marco");
+    marco.onload = () => { if (marco.srcdoc) $("cargando").hidden = true; }; // al vaciar el marco también salta «load»: ese no cuenta
+    marco.srcdoc = "";
     try {
       const html = await descifrar(s.archivo, s.cerrojo ? LLAVES[s.id] : LLAVE);
-      marco.onload = () => { $("cargando").hidden = true; };
-      marco.srcdoc = html.replace("<head>", "<head><script>window.ARCHIVO=" + JSON.stringify({ hoy: hoyISO, todo: verTodo, dada: Object.keys(LLAVES).length > 0 }) + "<\/script>");
+      marco.srcdoc = html.replace("<head>", "<head><script>window.ARCHIVO=" + JSON.stringify({ hoy: hoyISO, todo: verTodo, dada: Object.keys(LLAVES).length > 0 }) + ";document.addEventListener(\"DOMContentLoaded\",()=>parent.postMessage({leida:1},\"*\"))<\/script>");
     } catch (err) {
       $("cargando").hidden = true;
       marco.srcdoc = '<body style="background:#110c08;color:#e4d6b6;font:20px Georgia;display:grid;place-items:center;height:90vh;margin:0">Esta sala no se deja leer ahora mismo.</body>';
@@ -351,7 +352,7 @@
   $("velo-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const s = VELO_SALA, palabra = $("velo-palabra").value; if (!s || !palabra.trim()) return;
-    $("velo-abrir").disabled = true; $("velo-resp").hidden = false; $("velo-resp").textContent = "…";
+    $("velo-abrir").disabled = true; $("velo-resp").hidden = false; $("velo-resp").textContent = "El pergamino está pensando…";
     try {
       const k = await derivar(palabra); await descifrar(s.archivo, k);
       INDICE.salas.forEach((x) => { if (x.cerrojo) LLAVES[x.id] = k; }); $("velo").hidden = true; pintarVestibulo(); abrirSala(s.id);
@@ -365,6 +366,7 @@
     $("respuesta").textContent = "Travesura realizada. El pergamino vuelve a quedarse en blanco.";
   });
   addEventListener("popstate", abrirDesdeHash);
+  addEventListener("message", (ev) => { if (ev.data && ev.data.leida) $("cargando").hidden = true; });
   addEventListener("message", (ev) => { if (ev.data && ev.data.abrir && INDICE) { cerrarSala(true); abrirSala(ev.data.abrir); } });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { if (!$("velo").hidden) $("velo").hidden = true; else if (!$("sala").hidden) cerrarSala(); } });
 
