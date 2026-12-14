@@ -316,7 +316,7 @@
     try {
       const html = await descifrar(s.archivo, s.cerrojo ? LLAVES[s.id] : LLAVE);
       marco.onload = () => { $("cargando").hidden = true; };
-      marco.srcdoc = html.replace("<head>", "<head><script>window.ARCHIVO=" + JSON.stringify({ hoy: hoyISO, todo: verTodo }) + "<\/script>");
+      marco.srcdoc = html.replace("<head>", "<head><script>window.ARCHIVO=" + JSON.stringify({ hoy: hoyISO, todo: verTodo, dada: Object.keys(LLAVES).length > 0 }) + "<\/script>");
     } catch (err) {
       $("cargando").hidden = true;
       marco.srcdoc = '<body style="background:#110c08;color:#e4d6b6;font:20px Georgia;display:grid;place-items:center;height:90vh;margin:0">Esta sala no se deja leer ahora mismo.</body>';
@@ -350,7 +350,7 @@
     $("velo-abrir").disabled = true; $("velo-resp").hidden = false; $("velo-resp").textContent = "…";
     try {
       const k = await derivar(palabra); await descifrar(s.archivo, k);
-      LLAVES[s.id] = k; $("velo").hidden = true; pintarVestibulo(); abrirSala(s.id);
+      INDICE.salas.forEach((x) => { if (x.cerrojo) LLAVES[x.id] = k; }); $("velo").hidden = true; pintarVestibulo(); abrirSala(s.id);
     } catch (e) { $("velo-resp").textContent = "No es esa."; $("velo-palabra").select(); }
     finally { $("velo-abrir").disabled = false; }
   });
